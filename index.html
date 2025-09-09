@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برنامج اللياقة البدنية المتكامل</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a2a6c;
+            --secondary: #b21f1f;
+            --accent: #fdbb2d;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: var(--primary);
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .tab-btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .tab-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(to right, var(--secondary), var(--accent));
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        /* تنسيقات برنامج حساب البروتين */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        button.calculate-btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        button.calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .result {
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .result h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .protein-amount {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--secondary);
+            margin: 15px 0;
+        }
+        
+        .details {
+            text-align: right;
+            margin-top: 20px;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        /* تنسيقات برنامج التمارين */
+        .week-nav {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .day-btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .day-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .day-btn.active {
+            background: linear-gradient(to right, var(--secondary), var(--accent));
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .workout-content {
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            text-align: right;
+            min-height: 400px;
+        }
+        
+        .workout-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        .day-title {
+            color: var(--primary);
+            font-size: 24px;
+        }
+        
+        .workout-type {
+            background-color: var(--accent);
+            color: var(--dark);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .exercises-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            text-align: right;
+        }
+        
+        .exercise {
+            background-color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .exercise-name {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .exercise-sets {
+            background-color: var(--primary);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+        
+        .exercise-details {
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .progress-section {
+            margin-top: 30px;
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .progress-title {
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .progress-days {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        
+        .progress-day {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .day-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #ddd;
+            margin: 0 auto 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+        
+        .day-circle.completed {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        footer {
+            margin-top: 30px;
+            color: #777;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @media (max-width: 768px) {
+            .week-nav {
+                flex-direction: column;
+            }
+            
+            .exercises-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>برنامج اللياقة البدنية المتكامل</h1>
+            <p>احسب احتياجك من البروتين واتبع برنامج التمارين الأسبوعي لتحقيق أفضل النتائج!</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('protein')">
+                <i class="fas fa-calculator"></i> حساب البروتين
+            </button>
+            <button class="tab-btn" onclick="showTab('workout')">
+                <i class="fas fa-dumbbell"></i> البرنامج الرياضي
+            </button>
+        </div>
+        
+        <!-- قسم حساب البروتين -->
+        <div id="protein-tab" class="tab-content active">
+            <div class="input-group">
+                <label for="weight">وزنك الحالي (كجم)</label>
+                <input type="number" id="weight" placeholder="أدخل وزنك بالكيلوجرام" min="0">
+            </div>
+            
+            <div class="input-group">
+                <label for="goal">الهدف الرياضي</label>
+                <select id="goal">
+                    <option value="1.2">الحفاظ على الوزن</option>
+                    <option value="1.6">بناء العضلات</option>
+                    <option value="1.4">خسارة الوزن</option>
+                    <option value="1.8">رياضي محترف</option>
+                </select>
+            </div>
+            
+            <button class="calculate-btn" onclick="calculateProtein()">احسب احتياجي من البروتين</button>
+            
+            <div id="result" class="result">
+                <h2>نتيجة الحساب</h2>
+                <p>احتياجك اليومي من البروتين هو:</p>
+                <div class="protein-amount" id="proteinAmount">0 غرام</div>
+                <div class="details">
+                    <p>هذه الكمية من البروتين تساعدك على:</p>
+                    <ul>
+                        <li>بناء وإصلاح العضلات</li>
+                        <li>تحسين الأداء الرياضي</li>
+                        <li>زيادة الشبع والتحكم بالشهية</li>
+                    </ul>
+                    <p>ننصحك بتوزيع هذه الكمية على 4-6 وجبات خلال اليوم.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- قسم البرنامج الرياضي -->
+        <div id="workout-tab" class="tab-content">
+            <div class="week-nav">
+                <button class="day-btn active" onclick="showDay('saturday')">السبت</button>
+                <button class="day-btn" onclick="showDay('sunday')">الأحد</button>
+                <button class="day-btn" onclick="showDay('monday')">الاثنين</button>
+                <button class="day-btn" onclick="showDay('tuesday')">الثلاثاء</button>
+                <button class="day-btn" onclick="showDay('wednesday')">الأربعاء</button>
+                <button class="day-btn" onclick="showDay('thursday')">الخميس</button>
+                <button class="day-btn" onclick="showDay('friday')">الجمعة</button>
+            </div>
+            
+            <div class="workout-content">
+                <div class="workout-header">
+                    <h2 class="day-title" id="day-title">تمارين يوم السبت</h2>
+                    <div class="workout-type" id="workout-type">تمارين الصدر والظهر</div>
+                </div>
+                
+                <div class="exercises-list" id="exercises-list">
+                    <!-- تمارين اليوم سيتم عرضها هنا عبر الجافاسكريبت -->
+                </div>
+            </div>
+            
+            <div class="progress-section">
+                <h3 class="progress-title">تقدمي هذا الأسبوع</h3>
+                <div class="progress-days">
+                    <div class="progress-day">
+                        <div class="day-circle" id="sat-progress">١</div>
+                        <div>السبت</div>
+                    </div>
+                    <div class="progress-day">
+                        <div class="day-circle" id="sun-progress">٢</div>
+                        <div>الأحد</div>
+                    </div>
+                    <div class="progress-day">
+                        <div class="day-circle" id="mon-progress">٣</div>
+                        <div>الاثنين</div>
+                    </div>
+                    <div class="progress-day">
+                        <div class="day-circle" id="tue-progress">٤</div>
+                        <div>الثلاثاء</div>
+                    </div>
+                    <div class="progress-day">
+                        <div class="day-circle" id="wed-progress">٥</div>
+                        <div>الأربعاء</div>
+                    </div>
+                    <div class="progress-day">
+                        <div class="day-circle" id="thu-progress">٦</div>
+                        <div>الخميس</div>
+                    </div>
+                    <div class="progress-day">
+                        <div class="day-circle" id="fri-progress">٧</div>
+                        <div>الجمعة</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>ملاحظة: هذه التوصيات عامة، استشر أخصائي التغذية والتدريب للحصول على خطة شخصية تناسب احتياجاتك.</p>
+        </footer>
+    </div>
+
+    <script>
+        // بيانات التمارين لكل يوم
+        const workoutData = {
+            saturday: {
+                title: "تمارين يوم السبت",
+                type: "تمارين الصدر والظهر",
+                exercises: [
+                    {
+                        name: "تمرين الضغط",
+                        sets: "4 مجموعات",
+                        details: "10-12 تكرار للمجموعة. استراحة 60 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين البنش بريس",
+                        sets: "4 مجموعات",
+                        details: "8-10 تكرار للمجموعة. استراحة 90 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين السحب بالبار",
+                        sets: "4 مجموعات",
+                        details: "8-12 تكرار للمجموعة. استراحة 60 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين الصدر بالدامبلز",
+                        sets: "3 مجموعات",
+                        details: "10-12 تكرار للمجموعة. استراحة 60 ثانية بين المجموعات."
+                    }
+                ]
+            },
+            sunday: {
+                title: "تمارين يوم الأحد",
+                type: "تمارين الأرجل",
+                exercises: [
+                    {
+                        name: "تمرين القرفصاء",
+                        sets: "4 مجموعات",
+                        details: "8-10 تكرار للمجموعة. استراحة 90 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين الرفعة المميتة",
+                        sets: "4 مجموعات",
+                        details: "6-8 تكرار للمجموعة. استراحة 120 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين ضغط الأرجل",
+                        sets: "3 مجموعات",
+                        details: "10-12 تكرار للمجموعة. استراحة 60 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين تمديد الركبة",
+                        sets: "3 مجموعات",
+                        details: "12-15 تكرار للمجموعة. استراحة 45 ثانية بين المجموعات."
+                    }
+                ]
+            },
+            monday: {
+                title: "تمارين يوم الاثنين",
+                type: "تمارين الكتفين",
+                exercises: [
+                    {
+                        name: "تمرين الضغط العسكري",
+                        sets: "4 مجموعات",
+                        details: "8-10 تكرار للمجموعة. استراحة 90 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين رفع الأثقال الجانبي",
+                        sets: "3 مجموعات",
+                        details: "10-12 تكرار للمجموعة. استراحة 60 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين الرفعة الأمامية",
+                        sets: "3 مجموعات",
+                        details: "10-12 تكرار للمجموعة. استراحة 60 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين دوران الكتف",
+                        sets: "3 مجموعات",
+                        details: "12-15 تكرار للمجموعة. استراحة 45 ثانية بين المجموعات."
+                    }
+                ]
+            },
+            tuesday: {
+                title: "تمارين يوم الثلاثاء",
+                type: "تمارين الذراعين",
+                exercises: [
+                    {
+                        name: "تمرين العضلة ذات الرأسين",
+                        sets: "4 مجموعات",
+                        details: "8-10 تكرار للمجموعة. استراحة 60 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين العضلة ثلاثية الرؤوس",
+                        sets: "4 مجموعات",
+                        details: "8-10 تكرار للمجموعة. استراحة 60 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين المطرقة",
+                        sets: "3 مجموعات",
+                        details: "10-12 تكرار للمجموعة. استراحة 45 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين الانحناء للخلف",
+                        sets: "3 مجموعات",
+                        details: "10-12 تكرار للمجموعة. استراحة 45 ثانية بين المجموعات."
+                    }
+                ]
+            },
+            wednesday: {
+                title: "تمارين يوم الأربعاء",
+                type: "تمارين القلب",
+                exercises: [
+                    {
+                        name: "الجري السريع",
+                        sets: "30 دقيقة",
+                        details: "الجري بسرعة متوسطة إلى عالية لمدة 30 دقيقة."
+                    },
+                    {
+                        name: "القفز على الحبل",
+                        sets: "5 مجموعات",
+                        details: "3 دقائق قفز، دقيقة راحة. كرر 5 مرات."
+                    },
+                    {
+                        name: "الدراجة الثابتة",
+                        sets: "20 دقيقة",
+                        details: "ركوب الدراجة بكثافة متوسطة لمدة 20 دقيقة."
+                    },
+                    {
+                        name: "السباحة",
+                        sets: "30 دقيقة",
+                        details: "السباحة بسرعة متوسطة لمدة 30 دقيقة."
+                    }
+                ]
+            },
+            thursday: {
+                title: "تمارين يوم الخميس",
+                type: "تمارين البطن",
+                exercises: [
+                    {
+                        name: "تمرين الطحن",
+                        sets: "4 مجموعات",
+                        details: "15-20 تكرار للمجموعة. استراحة 30 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين البلانك",
+                        sets: "3 مجموعات",
+                        details: "الاستمرار لمدة 60 ثانية. استراحة 30 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين رفع الرجل",
+                        sets: "3 مجموعات",
+                        details: "12-15 تكرار للمجموعة. استراحة 30 ثانية بين المجموعات."
+                    },
+                    {
+                        name: "تمرين الدراجة",
+                        sets: "3 مجموعات",
+                        details: "20 تكرار للمجموعة. استراحة 30 ثانية بين المجموعات."
+                    }
+                ]
+            },
+            friday: {
+                title: "تمارين يوم الجمعة",
+                type: "يوم الراحة",
+                exercises: [
+                    {
+                        name: "تمارين الإطالة",
+                        sets: "20 دقيقة",
+                        details: "تمارين إطالة لجميع عضلات الجسم لمدة 20 دقيقة."
+                    },
+                    {
+                        name: "المشي الخفيف",
+                        sets: "30 دقيقة",
+                        details: "المشي بسرعة منخفضة لمدة 30 دقيقة."
+                    },
+                    {
+                        name: "اليوغا",
+                        sets: "20 دقيقة",
+                        details: "تمارين يوغا خفيفة لاسترخاء العضلات."
+                    }
+                ]
+            }
+        };
+        
+        // وظائف التبديل بين الألسنة
+        function showTab(tabName) {
+            // إخفاء جميع المحتويات
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // إلغاء تنشيط جميع الأزرار
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // تفعيل الزر المحدد
+            event.currentTarget.classList.add('active');
+            
+            // إظهار المحتوى المحدد
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+        
+        // وظائف برنامج حساب البروتين
+        function calculateProtein() {
+            // الحصول على القيم من المدخلات
+            const weight = parseFloat(document.getElementById('weight').value);
+            const goalFactor = parseFloat(document.getElementById('goal').value);
+            
+            // التحقق من صحة المدخلات
+            if (isNaN(weight) || weight <= 0) {
+                alert('يرجى إدخال وزن صحيح!');
+                return;
+            }
+            
+            // حساب كمية البروتين
+            const proteinNeeded = weight * goalFactor;
+            
+            // عرض النتيجة
+            document.getElementById('proteinAmount').textContent = proteinNeeded.toFixed(1) + ' غرام';
+            
+            const resultElement = document.getElementById('result');
+            resultElement.style.display = 'block';
+            resultElement.classList.add('fade-in');
+        }
+        
+        // وظائف برنامج التمارين
+        function showDay(day) {
+            // تحديث الأزرار النشطة
+            document.querySelectorAll('.day-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // تحديث المحتوى
+            const dayData = workoutData[day];
+            document.getElementById('day-title').textContent = dayData.title;
+            document.getElementById('workout-type').textContent = dayData.type;
+            
+            // عرض التمارين
+            const exercisesList = document.getElementById('exercises-list');
+            exercisesList.innerHTML = '';
+            
+            dayData.exercises.forEach(exercise => {
+                const exerciseEl = document.createElement('div');
+                exerciseEl.className = 'exercise';
+                exerciseEl.innerHTML = `
+                    <div class="exercise-header">
+                        <div class="exercise-name">${exercise.name}</div>
+                        <div class="exercise-sets">${exercise.sets}</div>
+                    </div>
+                    <div class="exercise-details">${exercise.details}</div>
+                `;
+                exercisesList.appendChild(exerciseEl);
+            });
+            
+            // تحديث تقدم الأسبوع
+            updateProgress(day);
+        }
+        
+        // تحديث دوائر التقدم
+        function updateProgress(currentDay) {
+            const days = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+            const currentIndex = days.indexOf(currentDay);
+            
+            days.forEach((day, index) => {
+                const circle = document.getElementById(`${day.substring(0, 3)}-progress`);
+                if (index < currentIndex) {
+                    circle.classList.add('completed');
+                } else if (index === currentIndex) {
+                    circle.classList.add('completed');
+                } else {
+                    circle.classList.remove('completed');
+                }
+            });
+        }
+        
+        // تهيئة الصفحة
+        window.onload = function() {
+            // تفعيل برنامج التمارين بشكل افتراضي
+            showDay('saturday');
+            
+            // تفعيل إدخال الوزن عند الضغط على Enter
+            document.getElementById('weight').addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') {
+                    calculateProtein();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
